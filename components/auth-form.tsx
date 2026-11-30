@@ -2,13 +2,14 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Eye, EyeOff, Lock, Mail, Trash2, Upload, User, Users } from "lucide-react"
+import { Eye, EyeOff, Lock, Mail, Trash2, Upload, User, Wrench } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { PillGroup } from "@/components/shared/pill-group"
 
 // Roles mirror the `user.additionalFields.role` enum in `lib/auth.ts`.
-export type UserRole = "seeker" | "recruiter" | "admin"
+// Admin is never selectable — it is seeded directly in the database.
+export type UserRole = "customer" | "technician"
 
 export type AuthMode = "signin" | "signup"
 
@@ -24,7 +25,7 @@ export type AuthFormData = {
 const COPY = {
   signin: {
     title: "Welcome back",
-    subtitle: "Sign in to continue your job hunt.",
+    subtitle: "Sign in to book repairs or manage your incoming jobs.",
     submitLabel: "Sign In",
     showName: false,
     footer: "New to FixMate?",
@@ -33,7 +34,7 @@ const COPY = {
   },
   signup: {
     title: "Create your account",
-    subtitle: "Three minutes to set up. Matches start arriving today.",
+    subtitle: "Book trusted repair technicians, or list your own services.",
     submitLabel: "Sign Up",
     showName: true,
     footer: "Already have an account?",
@@ -47,14 +48,13 @@ const inputClass =
 const labelClass = "mb-2 block text-left text-sm text-[#EDEDEF]/80"
 
 // Sign-up role picker — values match better-auth's `role` field in lib/auth.ts.
-// Admin is intentionally not offered at sign-up; it's granted internally.
 const ROLES: {
   value: UserRole
   label: string
   icon: React.ComponentType<{ className?: string }>
 }[] = [
-  { value: "seeker", label: "Job Seeker", icon: Users },
-  { value: "recruiter", label: "Recruiter", icon: User },
+  { value: "customer", label: "Customer", icon: User },
+  { value: "technician", label: "Technician", icon: Wrench },
 ]
 
 export function AuthForm({
@@ -78,7 +78,7 @@ export function AuthForm({
     email: "",
     password: "",
     name: "",
-    role: "seeker",
+    role: "customer",
     image: undefined,
   })
   const [showPassword, setShowPassword] = React.useState(false)
@@ -166,7 +166,7 @@ export function AuthForm({
             <legend className={labelClass}>Joining FixMate as</legend>
             <PillGroup
               name="role"
-              value={values.role ?? "seeker"}
+              value={values.role ?? "customer"}
               onChange={(role) => setValues((prev) => ({ ...prev, role }))}
               options={ROLES}
               className="grid grid-cols-2 gap-2"

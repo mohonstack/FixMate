@@ -20,9 +20,9 @@ export default function SignUpPage() {
                 name: data.name as string,
                 email: data.email,
                 password: data.password,
-                callbackURL: "/",
-                // "seeker" | "recruiter" | "admin" — admin is granted internally.
-                role: data.role ?? "seeker",
+                callbackURL: "/dashboard",
+                // "customer" | "technician" — admin is seeded directly in the DB.
+                role: data.role ?? "customer",
                 image: data.image,
             })
 
