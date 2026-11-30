@@ -57,6 +57,40 @@ export const auth = betterAuth({
             ),
         ),
     ],
+    /**
+     * Security hooks:
+     * BetterAuth does not validate `additionalFields` values against their
+     * declared type at runtime, so a crafted sign-up request could otherwise
+     * claim role=admin. Roles are therefore forced here, and the user-facing
+     * update endpoint can never change a role (only the admin API does that,
+     * writing to the database directly).
+     */
+    databaseHooks: {
+        user: {
+            create: {
+                before: async (user) => ({
+                    data: {
+                        ...user,
+                        role: user.role === "technician" ? "technician" : "customer",
+                        phone: typeof user.phone === "string" ? user.phone : "",
+                        area: typeof user.area === "string" ? user.area : "",
+                        bio: typeof user.bio === "string" ? user.bio : "",
+                    },
+                }),
+            },
+            update: {
+                before: async (user) => {
+                    const data: Record<string, unknown> = { ...user }
+                    // Role changes only happen through the admin endpoint.
+                    delete data.role
+                    for (const field of ["phone", "area", "bio"]) {
+                        if (field in data && typeof data[field] !== "string") delete data[field]
+                    }
+                    return { data }
+                },
+            },
+        },
+    },
     database: mongodbAdapter(db, {
         client,
     }),
