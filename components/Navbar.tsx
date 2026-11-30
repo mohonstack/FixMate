@@ -1,71 +1,89 @@
+"use client"
 
-"use client";
+import { useState } from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { LayoutDashboard } from "lucide-react"
 
-import { useState } from "react";
-import Link from "next/link";
+import { cn } from "@/lib/utils"
+import { authClient } from "@/lib/auth-client"
+import { UserAvatar } from "@/components/user-avatar"
 
-import { authClient } from "@/lib/auth-client";
-import { UserAvatar } from "@/components/user-avatar";
+const NAV_LINKS = [
+  { name: "Home", href: "/" },
+  { name: "Services", href: "/services" },
+  { name: "How It Works", href: "/how-it-works" },
+] as const
 
+/** Sticky top bar: brand, primary links, auth-aware CTA. */
 const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const { data: session } = authClient.useSession();
-  const isSignedIn = Boolean(session?.user);
+  const [isOpen, setIsOpen] = useState(false)
+  const pathname = usePathname()
+  const { data: session, isPending } = authClient.useSession()
+  const isSignedIn = Boolean(session?.user)
 
-  const navLinks = [
-    { name: "Home", href: "/" },
-    { name: "Services", href: "/services" },
-    { name: "How It Works", href: "/how-it-works" },
-  ];
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/")
 
   return (
-    <nav className="w-full bg-white border-b border-gray-100 sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-5 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
-              <span className="text-white text-2xl font-bold">F</span>
-            </div>
-            <span className="text-2xl font-bold text-slate-900">
-              FixMate
+    <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+      <div className="container-page">
+        <div className="flex h-16 items-center justify-between gap-4 lg:h-20">
+          {/* Brand */}
+          <Link href="/" className="flex shrink-0 items-center gap-2">
+            <span
+              aria-hidden
+              className="flex size-9 items-center justify-center rounded-xl bg-blue-600 text-lg font-black text-white shadow-sm shadow-blue-600/30"
+            >
+              F
+            </span>
+            <span className="text-xl font-extrabold tracking-tight text-slate-900">
+              Fix<span className="text-blue-600">Mate</span>
             </span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-9">
-            {navLinks.map((link, index) => (
-              <a
-                key={link.name}
+          {/* Desktop navigation */}
+          <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.href}
                 href={link.href}
-                className={`text-sm font-medium transition ${
-                  index === 0
-                    ? "text-blue-600"
-                    : "text-slate-600 hover:text-blue-600"
-                }`}
+                aria-current={isActive(link.href) ? "page" : undefined}
+                className={cn(
+                  "rounded-lg px-3.5 py-2 text-sm font-medium transition-colors",
+                  isActive(link.href)
+                    ? "bg-blue-50 text-blue-700"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+                )}
               >
                 {link.name}
-              </a>
+              </Link>
             ))}
-          </div>
+          </nav>
 
-          {/* Auth Buttons / account avatar */}
-          <div className="hidden md:flex items-center gap-4">
-            {isSignedIn ? (
-              <UserAvatar />
+          {/* Auth area */}
+          <div className="hidden items-center gap-3 md:flex">
+            {isPending ? (
+              <span aria-hidden className="h-9 w-28 animate-pulse rounded-lg bg-slate-100" />
+            ) : isSignedIn ? (
+              <>
+                <Link href="/dashboard" className="btn-primary !px-4 !py-2.5 text-sm">
+                  <LayoutDashboard className="size-4" />
+                  Dashboard
+                </Link>
+                <UserAvatar />
+              </>
             ) : (
               <>
                 <Link
                   href="/sign-in"
-                  className="text-sm font-semibold text-slate-800 hover:text-blue-600"
+                  className="rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900"
                 >
                   Sign In
                 </Link>
-
                 <Link
                   href="/sign-up"
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-xl text-sm font-semibold transition"
+                  className="rounded-lg bg-blue-600 px-4.5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/30 transition-colors hover:bg-blue-700"
                 >
                   Create Account
                 </Link>
@@ -73,10 +91,10 @@ const Navbar = () => {
             )}
           </div>
 
-          {/* Mobile Menu Button */}
+          {/* Mobile toggle */}
           <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden text-slate-800 text-2xl"
+            onClick={() => setIsOpen((v) => !v)}
+            className="rounded-lg p-2 text-slate-700 transition-colors hover:bg-slate-100 md:hidden"
             aria-label="Toggle navigation menu"
             aria-expanded={isOpen}
           >
@@ -84,55 +102,62 @@ const Navbar = () => {
           </button>
         </div>
 
-        {/* Mobile Navigation */}
+        {/* Mobile navigation */}
         {isOpen && (
-          <div className="md:hidden pb-5 border-t border-gray-100">
-            <div className="flex flex-col gap-4 pt-5">
-              {navLinks.map((link) => (
-                <a
-                  key={link.name}
+          <div className="border-t border-slate-100 pb-5 md:hidden">
+            <div className="flex flex-col gap-1 pt-4">
+              {NAV_LINKS.map((link) => (
+                <Link
+                  key={link.href}
                   href={link.href}
                   onClick={() => setIsOpen(false)}
-                  className="text-sm font-medium text-slate-700 hover:text-blue-600"
+                  aria-current={isActive(link.href) ? "page" : undefined}
+                  className={cn(
+                    "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                    isActive(link.href)
+                      ? "bg-blue-50 text-blue-700"
+                      : "text-slate-700 hover:bg-slate-100",
+                  )}
                 >
                   {link.name}
-                </a>
+                </Link>
               ))}
 
-              <hr className="border-gray-100" />
-
-              {isSignedIn ? (
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-sm font-semibold text-slate-800">
-                    Your account
-                  </span>
-                  <UserAvatar />
-                </div>
-              ) : (
-                <>
+              <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-4">
+                {isSignedIn ? (
                   <Link
-                    href="/sign-in"
+                    href="/dashboard"
                     onClick={() => setIsOpen(false)}
-                    className="text-sm font-semibold text-slate-800"
+                    className="btn-primary w-full text-sm"
                   >
-                    Sign In
+                    <LayoutDashboard className="size-4" />
+                    Go to Dashboard
                   </Link>
-
-                  <Link
-                    href="/sign-up"
-                    onClick={() => setIsOpen(false)}
-                    className="bg-blue-600 text-white text-center px-5 py-3 rounded-xl text-sm font-semibold"
-                  >
-                    Create Account
-                  </Link>
-                </>
-              )}
+                ) : (
+                  <>
+                    <Link
+                      href="/sign-in"
+                      onClick={() => setIsOpen(false)}
+                      className="btn-outline w-full text-sm"
+                    >
+                      Sign In
+                    </Link>
+                    <Link
+                      href="/sign-up"
+                      onClick={() => setIsOpen(false)}
+                      className="btn-primary w-full text-sm"
+                    >
+                      Create Account
+                    </Link>
+                  </>
+                )}
+              </div>
             </div>
           </div>
         )}
       </div>
-    </nav>
-  );
-};
+    </header>
+  )
+}
 
-export default Navbar;
+export default Navbar
