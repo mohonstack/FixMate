@@ -21,6 +21,7 @@ import { api, ApiError } from "@/lib/api"
 import { canCancel, canPay, formatDate, formatMoney, type BookingDoc } from "@/lib/booking"
 import { PaymentBadge, StatusBadge } from "@/components/status-badge"
 import BookingTimeline from "@/components/booking-timeline"
+import PayNowButton from "@/components/pay-now-button"
 import { AuthLoading } from "@/components/auth-guard"
 
 /**
@@ -39,6 +40,7 @@ export default function BookingDetailPage() {
   const [notice, setNotice] = React.useState<{ kind: "ok" | "err"; text: string } | null>(null)
 
   const paymentBanner = searchParams.get("payment") // success | cancelled
+  const sessionId = searchParams.get("session_id")
 
   const load = React.useCallback(() => {
     setError(null)
@@ -48,6 +50,47 @@ export default function BookingDetailPage() {
   }, [params.id])
 
   React.useEffect(load, [load])
+
+  // After a Stripe redirect: verify the session with the API (which talks to
+  // Stripe) so the job flips to paid even if the webhook is still in transit.
+  const verifying = React.useRef(false)
+  React.useEffect(() => {
+    if (paymentBanner !== "success" || !sessionId || verifying.current) return
+    verifying.current = true
+
+    let cancelled = false
+
+    const verify = async () => {
+      for (let attempt = 0; attempt < 3 && !cancelled; attempt++) {
+        try {
+          const res = await api<{ paid: boolean; message: string }>("/api/payments/verify", {
+            method: "POST",
+            body: { sessionId },
+          })
+          if (cancelled) return
+          if (res.paid) {
+            setBooking((prev) => (prev ? { ...prev, paymentStatus: "paid" } : prev))
+            setNotice({ kind: "ok", text: "Payment recorded. Thank you — the job is fully paid." })
+            return
+          }
+        } catch {
+          // fall through to retry
+        }
+        await new Promise((resolve) => setTimeout(resolve, 2500))
+      }
+      if (!cancelled) {
+        setNotice({
+          kind: "ok",
+          text: "Payment received by Stripe — it will appear in your payment history momentarily.",
+        })
+      }
+    }
+
+    verify()
+    return () => {
+      cancelled = true
+    }
+  }, [paymentBanner, sessionId])
 
   async function handleCancel() {
     if (!booking) return
@@ -234,9 +277,19 @@ export default function BookingDetailPage() {
               </div>
             </div>
             {canPay(booking) ? (
-              <p className="mt-3 rounded-lg bg-amber-50 px-3.5 py-2.5 text-sm font-medium text-amber-800">
-                The job is completed — payment of{" "}
-                <strong>{formatMoney(amount)}</strong> is due now.
+              <div className="mt-4 space-y-3">
+                <p className="rounded-lg bg-amber-50 px-3.5 py-2.5 text-sm font-medium text-amber-800">
+                  The job is completed — payment of <strong>{formatMoney(amount)}</strong> is due
+                  now.
+                </p>
+                <PayNowButton bookingId={booking._id} amount={amount} />
+                <p className="text-center text-xs text-slate-500">
+                  Secure checkout powered by Stripe · the technician is paid for this job.
+                </p>
+              </div>
+            ) : booking.paymentStatus === "paid" ? (
+              <p className="mt-3 rounded-lg bg-emerald-50 px-3.5 py-2.5 text-sm font-medium text-emerald-800">
+                Paid in full — receipt available in your payment history.
               </p>
             ) : null}
           </section>
