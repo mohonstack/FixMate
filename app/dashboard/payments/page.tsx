@@ -109,8 +109,8 @@ export default function CustomerPaymentsPage() {
             </Link>
           </div>
         ) : (
-          <div className="card overflow-hidden">
-            <table className="w-full text-left text-sm">
+          <div className="card overflow-x-auto">
+            <table className="w-full min-w-[560px] text-left text-sm">
               <thead className="border-b border-slate-100 bg-slate-50/70 text-xs font-semibold uppercase tracking-wide text-slate-400">
                 <tr>
                   <th className="px-5 py-3">Service</th>

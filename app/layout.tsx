@@ -1,4 +1,5 @@
 import { Geist, Geist_Mono } from "next/font/google"
+import type { Metadata } from "next"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -12,6 +13,22 @@ const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
 })
+
+/** Site-wide defaults — dashboard and marketing pages override per route. */
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+  title: {
+    default: "FixMate — Device & Appliance Repair, Booked Online",
+    template: "%s | FixMate",
+  },
+  description:
+    "Book verified technicians for smartphone, laptop, AC, refrigerator, TV and washing machine repairs. Track every step and pay only after the job is done.",
+  openGraph: {
+    siteName: "FixMate",
+    type: "website",
+    locale: "en_US",
+  },
+}
 
 export default function RootLayout({
   children,
