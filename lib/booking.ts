@@ -60,6 +60,16 @@ export function isTerminal(booking: BookingDoc): boolean {
   return TERMINAL.includes(booking.status)
 }
 
+/** Human label for any status (falls back to the raw value). */
+export function statusLabel(status: BookingStatus): string {
+  return STATUS_META[status]?.label ?? status
+}
+
+/** requested + accepted + in-progress — the "still open" set. */
+export function isActiveStatus(status: BookingStatus): boolean {
+  return status === "requested" || status === "accepted" || status === "in-progress"
+}
+
 export function formatDate(value?: string | Date | null): string {
   if (!value) return "—"
   const date = typeof value === "string" ? new Date(value) : value
