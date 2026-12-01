@@ -18,6 +18,18 @@
 
 Admins cannot self-register — BetterAuth's database hooks force every public sign-up to `customer` or `technician`. The account above is seeded with `npm run seed:admin` (see below).
 
+### Demo accounts
+
+The live database ships with a polished demo dataset (4 approved services, 3 bookings covering requested → in-progress → completed-unpaid) so every dashboard looks alive:
+
+| Role | Email | Password | Try this |
+| --- | --- | --- | --- |
+| Admin | `admin@fixmate.dev` | `FixMate#Admin2026` | moderate services, change roles |
+| Technician | `technician@fixmate.dev` | `FixMate#Tech2026` | accept the pending job, complete the AC job |
+| Customer | `customer@fixmate.dev` | `FixMate#Cust2026` | pay the completed laptop job with Stripe test card |
+
+Re-seed or wipe with `npm run seed:demo` (add `--clean` for cleanup only, `--fresh` to rebuild from scratch).
+
 ---
 
 ## Key features
@@ -120,19 +132,19 @@ cp .env.example .env   # Mongo, JWT, BetterAuth secret, Stripe, ImgBB
 npm run dev            # http://localhost:5000
 ```
 
-### 3. Seed the admin
+### 3. Seed the accounts
 
 ```bash
-npm run seed:admin
-# or: node scripts/seed-admin.mjs --email admin@fixmate.dev --password '…'
+npm run seed:admin   # create/promote the admin
+npm run seed:demo    # optional: clean test data + demo services/bookings
 ```
 
 ### 4. Try the flow
 
-1. Sign in as **customer** → open a service → *Send repair request*
-2. Sign in as **technician** (create one at sign-up with `?role=technician`) → approve nothing, wait: ask an admin to approve your listing first → accept the job → start → complete with a final amount
-3. Sign back in as the customer → **Pay Now** (Stripe test card `4242 4242 4242 4242`) → the job flips to *paid* and the technician's earnings update
-4. Sign in as the admin → moderate services, inspect bookings, change roles
+1. Sign in as **customer** (`customer@fixmate.dev`) → open a service → *Send repair request*
+2. Sign in as **technician** (`technician@fixmate.dev`) → accept the pending iPhone job, start and complete the AC job with a final amount
+3. Back as the customer → **Pay Now** on the completed laptop job (Stripe test card `4242 4242 4242 4242`) → the job flips to *paid* and the technician's earnings update
+4. Sign in as the **admin** (`admin@fixmate.dev`) → moderate services, inspect bookings, change roles
 
 ---
 
