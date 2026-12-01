@@ -79,7 +79,7 @@ const VALUES = [
 /** Featured services from the API; degrades to an empty state if it is down. */
 async function getFeaturedServices(): Promise<ServiceSummary[]> {
   try {
-    const base = process.env.NEXT_PUBLIC_API_URL ?? ""
+    const base = process.env.NEXT_PUBLIC_API_BASE_URL ?? process.env.NEXT_PUBLIC_API_URL ?? ""
     const res = await fetch(`${base}/api/services?limit=6&sort=newest`, {
       cache: "no-store",
     })

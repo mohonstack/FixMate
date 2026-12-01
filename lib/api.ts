@@ -7,7 +7,10 @@
  *   3. clears the cache and surfaces a clean error on 401
  */
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000"
+const API_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ??
+  process.env.NEXT_PUBLIC_API_URL ??
+  "http://localhost:3000"
 
 /** In-memory token cache — never persisted, rebuilt after a reload. */
 let cachedToken: { value: string; expiresAt: number } | null = null

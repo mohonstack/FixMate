@@ -14,7 +14,7 @@ import RepairRequestForm from "@/components/repair-request-form"
 
 type Params = { params: Promise<{ id: string }> }
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? ""
+const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? process.env.NEXT_PUBLIC_API_URL ?? ""
 
 type ServiceDoc = {
   _id: string
