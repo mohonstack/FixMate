@@ -259,6 +259,18 @@ try {
     console.log(`- removed ${dead.length} orphaned sessions`)
   }
 
+  // payments whose booking no longer exists (stale records from test runs)
+  const payments = db.collection("payments")
+  const liveBookingIds = new Set(
+    (await bookings.find({}, { projection: { _id: 1 } }).toArray()).map((b) => String(b._id)),
+  )
+  const stalePayments = await payments.find({}, { projection: { bookingId: 1 } }).toArray()
+  const staleIds = stalePayments.filter((p) => !liveBookingIds.has(String(p.bookingId))).map((p) => p._id)
+  if (staleIds.length) {
+    await payments.deleteMany({ _id: { $in: staleIds } })
+    console.log(`- removed ${staleIds.length} orphaned payments`)
+  }
+
   if (CLEAN_ONLY) {
     console.log("\nClean-only pass done.")
     process.exit(0)
@@ -268,7 +280,8 @@ try {
   if (FRESH) {
     const dTech = await services.deleteMany({ technicianEmail: DEMO_TECH.email })
     const dBk = await bookings.deleteMany({ technicianEmail: DEMO_TECH.email })
-    console.log(`- wiped demo data (${dTech.deletedCount} services, ${dBk.deletedCount} bookings)`)
+    const dPay = await db.collection("payments").deleteMany({ technicianEmail: DEMO_TECH.email })
+    console.log(`- wiped demo data (${dTech.deletedCount} services, ${dBk.deletedCount} bookings, ${dPay.deletedCount} payments)`)
   }
 
   await ensureUser(users, accounts, DEMO_TECH, "technician")
