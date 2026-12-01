@@ -14,6 +14,13 @@ export const SERVICE_MODES = ["Home Visit", "Shop Drop-off"] as const
 
 export type ApprovalStatus = "pending" | "approved" | "rejected"
 
+/** Pill styles for a listing's moderation state. */
+export const APPROVAL_META: Record<ApprovalStatus, { label: string; className: string }> = {
+  approved: { label: "Approved", className: "bg-emerald-50 text-emerald-700 ring-emerald-200" },
+  pending: { label: "Pending review", className: "bg-amber-50 text-amber-700 ring-amber-200" },
+  rejected: { label: "Rejected", className: "bg-rose-50 text-rose-700 ring-rose-200" },
+}
+
 export type ServiceDoc = {
   _id: string
   title: string
