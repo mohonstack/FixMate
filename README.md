@@ -90,11 +90,14 @@ FixMate/                 ← this repo: Next.js client (Vercel)
 ├── components/          # auth guard, dashboard shell, booking UI, forms
 ├── lib/                 # better-auth config, API client, shared types
 ├── scripts/
-│   └── seed-admin.mjs   # creates/promotes the admin account
+│   ├── seed-admin.mjs   # creates/promotes the admin account
+│   ├── seed-demo.mjs    # polished demo services/bookings (+ cleanup)
+│   └── e2e-payments.mjs # 18-check payment pipeline E2E (npm run test:e2e)
 └── .env.local           # browser keys (NEXT_PUBLIC_*) — never on the server
 
 FixMate-server/          ← Express API (Render)
-└── src/                 # routes, controllers, zod validators, Stripe webhook
+└── index.js             # the ENTIRE API in one file: routes, controllers,
+                         # zod validators, Stripe webhook, boot
 ```
 
 Both repos share **one MongoDB database** (`fixmate`) and one `JWT_SECRET`, so the client can mint a 12-hour Bearer token from a BetterAuth session cookie at `POST /api/token` and the API trusts it.
@@ -114,7 +117,7 @@ npm run dev                       # http://localhost:3000
 
 | Variable | File | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | `.env.local` | Express API base URL |
+| `NEXT_PUBLIC_API_BASE_URL` (or `NEXT_PUBLIC_API_URL`) | `.env.local` | Express API base URL |
 | `NEXT_PUBLIC_IMGBB_API_KEY` | `.env.local` | profile-photo uploads at sign-up |
 | `NEXT_PUBLIC_APP_URL` | `.env.local` | canonical links |
 | `MONGODB_URI` | `.env` | shared database (`fixmate`) |
