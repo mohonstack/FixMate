@@ -81,6 +81,21 @@ export function AuthForm({
     role: "customer",
     image: undefined,
   })
+
+  // Landing CTAs link to /sign-up?role=technician — preselect that role so
+  // the visitor doesn't have to pick it again (read from window to keep this
+  // component static-render safe: no useSearchParams/Suspense needed).
+  React.useEffect(() => {
+    if (!isSignup) return
+    try {
+      const role = new URLSearchParams(window.location.search).get("role")
+      if (role === "technician" || role === "customer") {
+        setValues((prev) => ({ ...prev, role }))
+      }
+    } catch {
+      // no search string — default stays "customer"
+    }
+  }, [isSignup])
   const [showPassword, setShowPassword] = React.useState(false)
   /** Object URL preview of the chosen image (revoked on replace/remove). */
   const [imagePreview, setImagePreview] = React.useState<string | null>(null)
@@ -289,14 +304,8 @@ export function AuthForm({
             <label htmlFor="password" className={labelClass}>
               Password
             </label>
-            {isSignup ? null : (
-              <Link
-                href="/forgot-password"
-                className="mb-2 text-sm text-[#8B85FF] transition-colors hover:text-white"
-              >
-                Forgot password?
-              </Link>
-            )}
+            {/* Password recovery needs SMTP — BetterAuth has no delivery path
+                here, so we don't advertise a link that would 404. */}
           </div>
           <div className="relative">
             <Lock
